@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Test output
+reports/
+
+# App runtime files
+microblog/app.db
+microblog/logs/
+microblog/.env
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
