@@ -82,7 +82,7 @@ jobs:
       - name: Run Selenium UI tests
         run: |
           set +e
-          pytest -m ui --browser "$BROWSER" \
+                    pytest -m ui \
             --junitxml=reports/ui-junit.xml \
             --html=reports/ui-report.html --self-contained-html
           code=$?
