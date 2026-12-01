@@ -19,7 +19,7 @@ pytest fixtures, and **GitHub Actions** for CI.
 |---|---|---|
 | Unit (`tests/unit`) | 122 | Password hashing, avatars, follow logic and the timeline query, reset/API tokens, `to_dict`/`from_dict`, pagination helper, form validation with 140-character boundary values, search/translate/locale helpers, notifications |
 | Integration (`tests/integration`) | 28 | Access control (`login_required`), open-redirect protection, 404 HTML vs JSON, the REST API's token authentication, validation and authorisation |
-| UI (`tests/ui`) | 64 | Registration, login/logout, protected pages, password-reset request, posting, 140-character limits (browser and server side), explore page, pagination boundary (25/26 posts), editing a profile, follow/unfollow, private messages, navigation, 404 page |
+| UI (`tests/ui`) | 61 | Registration, login/logout, protected pages, password-reset request, posting, 140-character limits (browser and server side), explore page, pagination boundary (25/26 posts), editing a profile, follow/unfollow, private messages, navigation, 404 page |
 
 The suite covers positive, negative and boundary/error cases throughout.
 
