@@ -1,0 +1,98 @@
+name: Tests
+
+# Runs on every push (including the push that happens when a PR is merged
+# into main) and on every pull request targeting main. Can also be started
+# by hand from the Actions tab, with a choice of browser.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: "Browser for the UI tests"
+        type: choice
+        options: [chrome, firefox]
+        default: chrome
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-and-integration:
+    name: Unit + integration (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit and integration tests
+        run: |
+          set +e
+          pytest -m "unit or integration" \
+            --cov=app --cov-report=term-missing --cov-report=xml:reports/coverage.xml \
+            --junitxml=reports/unit-junit.xml \
+            --html=reports/unit-report.html --self-contained-html
+          code=$?
+          # exit code 5 = "no tests collected" (early in the project)
+          if [ $code -eq 5 ]; then echo "No unit tests yet"; exit 0; fi
+          exit $code
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-reports-py${{ matrix.python-version }}
+          path: reports/
+          if-no-files-found: ignore
+
+  ui:
+    name: Selenium UI (${{ inputs.browser || 'chrome' }})
+    needs: unit-and-integration
+    runs-on: ubuntu-latest
+    env:
+      BROWSER: ${{ inputs.browser || 'chrome' }}
+      HEADLESS: "true"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # GitHub's Ubuntu runners ship with Chrome and Firefox; Selenium Manager
+      # downloads the matching driver automatically.
+      - name: Run Selenium UI tests
+        run: |
+          set +e
+          pytest -m ui --browser "$BROWSER" \
+            --junitxml=reports/ui-junit.xml \
+            --html=reports/ui-report.html --self-contained-html
+          code=$?
+          if [ $code -eq 5 ]; then echo "No UI tests yet"; exit 0; fi
+          exit $code
+
+      - name: Upload reports and failure screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-reports-${{ env.BROWSER }}
+          path: reports/
+          if-no-files-found: ignore
