@@ -33,6 +33,7 @@ class LoginPage(BasePage):
         """Log in and return the HomePage (happy path)."""
         from pages.home_page import HomePage
         self.fill(username, password, remember).submit()
+        self.wait.until(lambda d: "/auth/login" not in d.current_url)
         return HomePage(self.driver, self.base_url, self.timeout).wait_until_loaded()
 
     def login_expecting_failure(self, username: str, password: str):
