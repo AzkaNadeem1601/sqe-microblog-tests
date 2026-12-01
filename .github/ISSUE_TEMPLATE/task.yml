@@ -1,0 +1,25 @@
+name: Project task
+description: A unit of work for the test-automation project
+labels: ["task"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should exist when this task is done?
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files / areas
+      description: Which files or folders will this touch?
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of done
+      value: |
+        - [ ] Code on a feature branch
+        - [ ] Tests pass locally
+        - [ ] Pull request opened and reviewed by the other member
+        - [ ] CI green, PR merged into main
